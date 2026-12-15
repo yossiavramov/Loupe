@@ -4,13 +4,13 @@ import Testing
 struct ReviewModeTests {
     @Test func listsTheModesInOrder() {
         #expect(ReviewMode.allCases == [
-            .sideBySide, .swipe, .clusters, .bursts, .videosBySize, .screenshots, .markedForDeletion,
+            .compareTwo, .compareThree, .compareFour, .swipe, .clusters, .bursts, .videosBySize, .screenshots, .markedForDeletion,
         ])
     }
 
     @Test func plannedStagesMatchThePlan() {
         let stages = ReviewMode.allCases.map(\.plannedStage)
-        #expect(stages == [2, nil, 6, 7, 7, 7, 4])
+        #expect(stages == [2, 2, 2, nil, 6, 7, 7, 7, 4])
     }
 
     @Test func atMostThreeFeaturedModesForTheIPadSegments() {

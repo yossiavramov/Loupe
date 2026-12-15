@@ -73,9 +73,9 @@ struct ModeHomeView: View {
 }
 
 extension ReviewMode {
-    /// The first-launch mode: Side by Side on iPad, Swipe on iPhone.
+    /// The first-launch mode: Compare 2 on iPad, Swipe on iPhone.
     @MainActor static var deviceDefault: ReviewMode {
-        UIDevice.current.userInterfaceIdiom == .pad ? .sideBySide : .swipe
+        UIDevice.current.userInterfaceIdiom == .pad ? .compareTwo : .swipe
     }
 }
 

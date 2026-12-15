@@ -3,7 +3,9 @@ import Foundation
 /// The ways to review the library. The selected mode is the app's home screen.
 /// Plain data, so `nonisolated` (the target defaults to the main actor).
 nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
-    case sideBySide
+    case compareTwo
+    case compareThree
+    case compareFour
     case swipe
     case clusters
     case bursts
@@ -15,11 +17,13 @@ nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
 
     /// The modes shown as segments in the iPad navigation bar. The rest are
     /// under "More".
-    static let featured: [ReviewMode] = [.sideBySide, .swipe, .clusters]
+    static let featured: [ReviewMode] = [.compareTwo, .compareThree, .compareFour]
 
     var title: LocalizedStringResource {
         switch self {
-        case .sideBySide: "Side by Side"
+        case .compareTwo: "Compare 2"
+        case .compareThree: "Compare 3"
+        case .compareFour: "Compare 4"
         case .swipe: "Swipe"
         case .clusters: "Clusters"
         case .bursts: "Bursts"
@@ -31,7 +35,9 @@ nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
 
     var summary: LocalizedStringResource {
         switch self {
-        case .sideBySide: "Compare 2 or 3 photos and keep the best."
+        case .compareTwo: "See 2 photos side by side and keep the best."
+        case .compareThree: "See 3 photos side by side and keep the best."
+        case .compareFour: "See 4 photos in a grid and keep the best."
         case .swipe: "Go through photos one at a time with a swipe."
         case .clusters: "Review groups of similar photos together."
         case .bursts: "Pick the keepers from each burst."
@@ -44,7 +50,9 @@ nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
     /// An SF Symbol name.
     var systemImage: String {
         switch self {
-        case .sideBySide: "rectangle.split.3x1"
+        case .compareTwo: "rectangle.split.2x1"
+        case .compareThree: "rectangle.split.3x1"
+        case .compareFour: "rectangle.split.2x2"
         case .swipe: "rectangle.stack"
         case .clusters: "square.grid.3x3.square"
         case .bursts: "square.stack.3d.down.forward"
@@ -62,7 +70,7 @@ nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
     /// scheduled yet. Used by the placeholder screen.
     var plannedStage: Int? {
         switch self {
-        case .sideBySide: 2
+        case .compareTwo, .compareThree, .compareFour: 2
         case .swipe: nil
         case .markedForDeletion: 4
         case .clusters: 6

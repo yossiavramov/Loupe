@@ -33,9 +33,17 @@
       "comment" : "Placeholder for a mode that isn't built yet. %lld is the plan's stage number.",
       "extractionState" : "manual"
     },
-    "Compare 2 or 3 photos and keep the best." : {
-      "comment" : "Description of the Side by Side mode.",
-      "extractionState" : "manual"
+    "Compare 2" : {
+      "extractionState" : "manual",
+      "comment" : "Review mode: 2 photos side by side."
+    },
+    "Compare 3" : {
+      "extractionState" : "manual",
+      "comment" : "Review mode: 3 photos side by side."
+    },
+    "Compare 4" : {
+      "extractionState" : "manual",
+      "comment" : "Review mode: 4 photos in a 2 by 2 grid."
     },
     "Filters" : {
       "extractionState" : "manual",
@@ -81,12 +89,20 @@
       "comment" : "Review mode: screenshots.",
       "extractionState" : "manual"
     },
+    "See 2 photos side by side and keep the best." : {
+      "extractionState" : "manual",
+      "comment" : "Description of the Compare 2 mode."
+    },
+    "See 3 photos side by side and keep the best." : {
+      "extractionState" : "manual",
+      "comment" : "Description of the Compare 3 mode."
+    },
+    "See 4 photos in a grid and keep the best." : {
+      "extractionState" : "manual",
+      "comment" : "Description of the Compare 4 mode."
+    },
     "Settings" : {
       "comment" : "Settings screen title and the toolbar button that opens it.",
-      "extractionState" : "manual"
-    },
-    "Side by Side" : {
-      "comment" : "Review mode: compare 2 or 3 photos.",
       "extractionState" : "manual"
     },
     "Start with the videos that take the most space." : {
