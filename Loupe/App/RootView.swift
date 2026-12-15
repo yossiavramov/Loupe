@@ -24,9 +24,11 @@ struct RootView: View {
 
 #Preview {
     RootView()
+        .environment(PhotoAccessModel.preview(.full))
 }
 
 #Preview("Right to left") {
     RootView()
+        .environment(PhotoAccessModel.preview(.notDetermined))
         .environment(\.layoutDirection, .rightToLeft)
 }

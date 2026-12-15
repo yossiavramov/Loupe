@@ -5,6 +5,14 @@
       "comment" : "Settings section with the app version.",
       "extractionState" : "manual"
     },
+    "Access" : {
+      "comment" : "Settings row: how much of the photo library Loupe may use.",
+      "extractionState" : "manual"
+    },
+    "Allow Access" : {
+      "comment" : "Button that shows the system photo access prompt.",
+      "extractionState" : "manual"
+    },
     "Allow Loupe to use your photos in Settings to start reviewing." : {
       "extractionState" : "manual",
       "comment" : "Explains how to fix missing photo access."
@@ -17,8 +25,16 @@
       "comment" : "Review mode: burst photo sequences.",
       "extractionState" : "manual"
     },
+    "Change in Settings" : {
+      "comment" : "Settings button that opens the Settings app to change photo access.",
+      "extractionState" : "manual"
+    },
     "Check everything you marked, then delete it." : {
       "comment" : "Description of the Marked for Deletion mode.",
+      "extractionState" : "manual"
+    },
+    "Choose Photos" : {
+      "comment" : "Settings button that changes which photos Loupe may use (limited access).",
       "extractionState" : "manual"
     },
     "Clusters" : {
@@ -37,12 +53,28 @@
       "extractionState" : "manual",
       "comment" : "Navigation bar button that opens the filters of the current mode."
     },
+    "Full Access" : {
+      "comment" : "Photo access level: every photo and video.",
+      "extractionState" : "manual"
+    },
     "Go through photos one at a time with a swipe." : {
       "extractionState" : "manual",
       "comment" : "Description of the Swipe mode."
     },
     "Go through your screenshots quickly." : {
       "comment" : "Description of the Screenshots mode.",
+      "extractionState" : "manual"
+    },
+    "Limited Access" : {
+      "comment" : "Photo access level: only photos the person picked.",
+      "extractionState" : "manual"
+    },
+    "Loupe sees only the photos you chose. Allow full access in Settings to review your whole library." : {
+      "comment" : "Settings footer shown with limited photo access.",
+      "extractionState" : "manual"
+    },
+    "Loupe shows your photos and videos so you can decide what to keep. Nothing is deleted unless you confirm it." : {
+      "comment" : "Explains why Loupe asks for photo access, before the system prompt.",
       "extractionState" : "manual"
     },
     "Marked for Deletion" : {
@@ -61,9 +93,25 @@
       "extractionState" : "manual",
       "comment" : "Shown over the home screen when Loupe can't read the photo library."
     },
+    "Not Allowed" : {
+      "comment" : "Photo access level: the person said no.",
+      "extractionState" : "manual"
+    },
+    "Not Asked Yet" : {
+      "comment" : "Photo access level: the person has not been asked.",
+      "extractionState" : "manual"
+    },
     "Open Settings" : {
       "extractionState" : "manual",
       "comment" : "Button that opens Loupe's page in the iOS Settings app."
+    },
+    "Photo Access Is Restricted" : {
+      "comment" : "Title shown when the device blocks photo access.",
+      "extractionState" : "manual"
+    },
+    "Photos" : {
+      "comment" : "Settings section about photo library access.",
+      "extractionState" : "manual"
     },
     "Pick the keepers from each burst." : {
       "comment" : "Description of the Bursts mode.",
@@ -72,6 +120,14 @@
     "Quad" : {
       "extractionState" : "manual",
       "comment" : "Review mode: 4 photos in a 2 by 2 grid."
+    },
+    "Restricted" : {
+      "comment" : "Photo access level: blocked by Screen Time or device management.",
+      "extractionState" : "manual"
+    },
+    "Review Your Photos" : {
+      "comment" : "Title shown before Loupe asks for photo access.",
+      "extractionState" : "manual"
     },
     "Review groups of similar photos together." : {
       "comment" : "Description of the Clusters mode.",
@@ -108,6 +164,10 @@
     "Swipe" : {
       "extractionState" : "manual",
       "comment" : "Review mode: one photo at a time, swipe to decide."
+    },
+    "This device doesn't allow Loupe to use photos. Screen Time or a device management profile may be blocking it." : {
+      "comment" : "Explains restricted photo access.",
+      "extractionState" : "manual"
     },
     "Trio" : {
       "extractionState" : "manual",

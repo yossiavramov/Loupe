@@ -13,12 +13,10 @@ import UIKit
 struct ModeHomeView: View {
     @AppStorage("selectedReviewMode") private var mode: ReviewMode = .deviceDefault
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.scenePhase) private var scenePhase
     @State private var isShowingModePicker = false
-    @State private var hasPhotoAccess = PhotoLibraryAccess.canRead
 
     var body: some View {
-        ModePlaceholderView(mode: mode, hasPhotoAccess: hasPhotoAccess)
+        ModePlaceholderView(mode: mode)
             .navigationTitle(Text(mode.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -37,10 +35,6 @@ struct ModeHomeView: View {
                         Label("Settings", systemImage: "gearshape")
                     }
                 }
-            }
-            .onChange(of: scenePhase) {
-                // Picks up the answer to the permission prompt, or a change in Settings.
-                if scenePhase == .active { hasPhotoAccess = PhotoLibraryAccess.canRead }
             }
     }
 
@@ -81,9 +75,11 @@ extension ReviewMode {
 
 #Preview {
     NavigationStack { ModeHomeView() }
+        .environment(PhotoAccessModel.preview(.full))
 }
 
 #Preview("Right to left") {
     NavigationStack { ModeHomeView() }
+        .environment(PhotoAccessModel.preview(.full))
         .environment(\.layoutDirection, .rightToLeft)
 }

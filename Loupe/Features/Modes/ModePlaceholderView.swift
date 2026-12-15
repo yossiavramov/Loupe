@@ -3,24 +3,11 @@ import SwiftUI
 /// Stand-in content for a mode until its stage builds the real screen.
 ///
 /// Without photo access it keeps the same layout, dimmed and disabled, with a
-/// message on top.
+/// message on top (see `requiresPhotoAccess()`).
 struct ModePlaceholderView: View {
     let mode: ReviewMode
-    let hasPhotoAccess: Bool
-
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
-        comingSoon
-            .opacity(hasPhotoAccess ? 1 : 0.3)
-            .disabled(!hasPhotoAccess)
-            .accessibilityHidden(!hasPhotoAccess)
-            .overlay {
-                if !hasPhotoAccess { noAccess }
-            }
-    }
-
-    private var comingSoon: some View {
         ContentUnavailableView {
             Label {
                 Text(mode.title)
@@ -34,32 +21,22 @@ struct ModePlaceholderView: View {
                 Text("Coming in a later stage")
             }
         }
-    }
-
-    private var noAccess: some View {
-        ContentUnavailableView {
-            Label("No Access to Photos", systemImage: "photo.badge.exclamationmark")
-        } description: {
-            Text("Allow Loupe to use your photos in Settings to start reviewing.")
-        } actions: {
-            Button("Open Settings") {
-                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-            }
-            .buttonStyle(.borderedProminent)
-        }
-        .background(.regularMaterial)
+        .requiresPhotoAccess()
     }
 }
 
 #Preview("With access") {
-    ModePlaceholderView(mode: .clusters, hasPhotoAccess: true)
+    ModePlaceholderView(mode: .clusters)
+        .environment(PhotoAccessModel.preview(.full))
 }
 
-#Preview("No access") {
-    ModePlaceholderView(mode: .clusters, hasPhotoAccess: false)
+#Preview("Not asked yet") {
+    ModePlaceholderView(mode: .clusters)
+        .environment(PhotoAccessModel.preview(.notDetermined))
 }
 
-#Preview("No access, right to left") {
-    ModePlaceholderView(mode: .clusters, hasPhotoAccess: false)
+#Preview("Denied, right to left") {
+    ModePlaceholderView(mode: .clusters)
+        .environment(PhotoAccessModel.preview(.denied))
         .environment(\.layoutDirection, .rightToLeft)
 }

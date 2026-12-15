@@ -9,10 +9,17 @@ import SwiftUI
 
 @main
 struct LoupeApp: App {
+    @State private var photoAccess = PhotoAccessModel()
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some Scene {
         WindowGroup {
             RootView()
-                .requestPhotoAccessOnLaunch() // Temporary, see PhotoAccessRequest.swift
+                .environment(photoAccess)
+        }
+        .onChange(of: scenePhase) {
+            // Picks up a change made in the Settings app.
+            if scenePhase == .active { photoAccess.refresh() }
         }
     }
 }
