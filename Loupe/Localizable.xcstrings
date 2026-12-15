@@ -33,18 +33,6 @@
       "comment" : "Placeholder for a mode that isn't built yet. %lld is the plan's stage number.",
       "extractionState" : "manual"
     },
-    "Compare 2" : {
-      "extractionState" : "manual",
-      "comment" : "Review mode: 2 photos side by side."
-    },
-    "Compare 3" : {
-      "extractionState" : "manual",
-      "comment" : "Review mode: 3 photos side by side."
-    },
-    "Compare 4" : {
-      "extractionState" : "manual",
-      "comment" : "Review mode: 4 photos in a 2 by 2 grid."
-    },
     "Filters" : {
       "extractionState" : "manual",
       "comment" : "Navigation bar button that opens the filters of the current mode."
@@ -81,6 +69,10 @@
       "comment" : "Description of the Bursts mode.",
       "extractionState" : "manual"
     },
+    "Quad" : {
+      "extractionState" : "manual",
+      "comment" : "Review mode: 4 photos in a 2 by 2 grid."
+    },
     "Review groups of similar photos together." : {
       "comment" : "Description of the Clusters mode.",
       "extractionState" : "manual"
@@ -91,19 +83,23 @@
     },
     "See 2 photos side by side and keep the best." : {
       "extractionState" : "manual",
-      "comment" : "Description of the Compare 2 mode."
+      "comment" : "Description of the Side by Side mode."
     },
     "See 3 photos side by side and keep the best." : {
       "extractionState" : "manual",
-      "comment" : "Description of the Compare 3 mode."
+      "comment" : "Description of the Trio mode."
     },
     "See 4 photos in a grid and keep the best." : {
       "extractionState" : "manual",
-      "comment" : "Description of the Compare 4 mode."
+      "comment" : "Description of the Quad mode."
     },
     "Settings" : {
       "comment" : "Settings screen title and the toolbar button that opens it.",
       "extractionState" : "manual"
+    },
+    "Side by Side" : {
+      "extractionState" : "manual",
+      "comment" : "Review mode: 2 photos side by side."
     },
     "Start with the videos that take the most space." : {
       "comment" : "Description of the Videos by Size mode.",
@@ -112,6 +108,10 @@
     "Swipe" : {
       "extractionState" : "manual",
       "comment" : "Review mode: one photo at a time, swipe to decide."
+    },
+    "Trio" : {
+      "extractionState" : "manual",
+      "comment" : "Review mode: 3 photos side by side."
     },
     "Version" : {
       "comment" : "Settings row: the app's marketing version, such as 1.0.",

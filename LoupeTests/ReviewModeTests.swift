@@ -4,7 +4,7 @@ import Testing
 struct ReviewModeTests {
     @Test func listsTheModesInOrder() {
         #expect(ReviewMode.allCases == [
-            .compareTwo, .compareThree, .compareFour, .swipe, .clusters, .bursts, .videosBySize, .screenshots, .markedForDeletion,
+            .sideBySide, .trio, .quad, .swipe, .clusters, .bursts, .videosBySize, .screenshots, .markedForDeletion,
         ])
     }
 
