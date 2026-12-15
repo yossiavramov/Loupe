@@ -29,8 +29,9 @@ private struct LibraryUpdatedBubbleModifier: ViewModifier {
 
 /// A small floating capsule that says the library changed.
 ///
-/// It always uses the opposite color scheme from the app (dark in light
-/// mode, light in dark mode), so it stands out from the screen behind it.
+/// A system glass button that always uses the opposite color scheme from
+/// the app (dark in light mode, light in dark mode), so it stands out from
+/// the screen behind it.
 struct LibraryUpdatedBubble: View {
     let action: () -> Void
 
@@ -39,26 +40,14 @@ struct LibraryUpdatedBubble: View {
     var body: some View {
         Button(action: action) {
             Label("Library Updated", systemImage: "arrow.clockwise")
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 4)
+                .padding(.vertical, 2)
         }
-        .buttonStyle(BubbleButtonStyle())
-        .environment(\.colorScheme, colorScheme == .dark ? .light : .dark)
+        .buttonStyle(.glassProminent)
+        .tint(colorScheme == .dark ? .white : .black)
+        .foregroundStyle(colorScheme == .dark ? .black : .white)
         .accessibilityHint(Text("Reloads your photos and videos."))
-    }
-}
-
-/// A solid capsule in the current color scheme's background color.
-private struct BubbleButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.primary)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(.background, in: .capsule)
-            .contentShape(.capsule)
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .shadow(color: .black.opacity(0.2), radius: 8, y: 2)
     }
 }
 
