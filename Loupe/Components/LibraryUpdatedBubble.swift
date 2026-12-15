@@ -44,9 +44,13 @@ struct LibraryUpdatedBubble: View {
                 .padding(.horizontal, 4)
                 .padding(.vertical, 2)
         }
+        // Plain .glass is see-through, so it looks mid-gray in both modes.
+        // Prominent glass filled with the background color of the reversed
+        // scheme gives a dark bubble in light mode and a light one in dark.
         .buttonStyle(.glassProminent)
-        .tint(colorScheme == .dark ? .white : .black)
-        .foregroundStyle(colorScheme == .dark ? .black : .white)
+        .tint(Color(uiColor: .systemBackground))
+        .foregroundStyle(.primary)
+        .environment(\.colorScheme, colorScheme.reversed)
         .accessibilityHint(Text("Reloads your photos and videos."))
     }
 }
