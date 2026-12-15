@@ -15,6 +15,9 @@ One app target, no local packages (the app is small).
 - `Loupe/Core/`: data model, PhotoKit layer, review logic. Foundation, PhotoKit and SwiftData only, never SwiftUI or UIKit. Mark types `nonisolated` (the target defaults to MainActor isolation).
 - `Loupe/Components/`: reusable SwiftUI views (add when the first one exists).
 - `Loupe/Features/`: screens, one folder per screen or mode. The selected `ReviewMode` is the home screen (`ModeHomeView`); pushed screens go through `Route` in `App/RootView.swift`.
+- `Loupe/Features/Developer/`: hidden Developer screen (long press the Version row in Settings).
+  - Feature flags: `Loupe/App/FeatureFlags.swift` (`@Observable`, saved in `UserDefaults`). Add a property plus one line in `FeatureFlags.toggles`.
+  - Test screens: add one line to `DeveloperTestScreen.all` in `DeveloperTestScreens.swift`.
 - `LoupeTests/`: Swift Testing tests.
 
 ## Build and test

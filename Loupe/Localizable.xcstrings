@@ -33,6 +33,18 @@
       "comment" : "Placeholder for a mode that isn't built yet. %lld is the plan's stage number.",
       "extractionState" : "manual"
     },
+    "Developer" : {
+      "extractionState" : "manual",
+      "comment" : "Title of the hidden developer screen."
+    },
+    "Diagnostics" : {
+      "extractionState" : "manual",
+      "comment" : "Developer screen section with app and device details."
+    },
+    "Feature Flags" : {
+      "extractionState" : "manual",
+      "comment" : "Developer screen section with feature flag toggles."
+    },
     "Filters" : {
       "extractionState" : "manual",
       "comment" : "Navigation bar button that opens the filters of the current mode."
@@ -61,9 +73,25 @@
       "extractionState" : "manual",
       "comment" : "Shown over the home screen when Loupe can't read the photo library."
     },
+    "No Photo Access State" : {
+      "extractionState" : "manual",
+      "comment" : "Developer screen: test screen that shows the home screen without photo access."
+    },
+    "Open Developer Menu" : {
+      "extractionState" : "manual",
+      "comment" : "Accessibility action on the Version row in Settings that opens the developer screen."
+    },
     "Open Settings" : {
       "extractionState" : "manual",
       "comment" : "Button that opens Loupe's page in the iOS Settings app."
+    },
+    "OS Version" : {
+      "extractionState" : "manual",
+      "comment" : "Developer screen row: the iOS or iPadOS version."
+    },
+    "Photo Access" : {
+      "extractionState" : "manual",
+      "comment" : "Developer screen row: the photo library authorization status."
     },
     "Pick the keepers from each burst." : {
       "comment" : "Description of the Bursts mode.",
@@ -97,6 +125,14 @@
       "comment" : "Settings screen title and the toolbar button that opens it.",
       "extractionState" : "manual"
     },
+    "Show Debug Info" : {
+      "extractionState" : "manual",
+      "comment" : "Developer screen: title of the sample feature flag."
+    },
+    "Shows extra details on screen for debugging." : {
+      "extractionState" : "manual",
+      "comment" : "Developer screen: description of the Show Debug Info flag."
+    },
     "Side by Side" : {
       "extractionState" : "manual",
       "comment" : "Review mode: 2 photos side by side."
@@ -108,6 +144,10 @@
     "Swipe" : {
       "extractionState" : "manual",
       "comment" : "Review mode: one photo at a time, swipe to decide."
+    },
+    "Test Screens" : {
+      "extractionState" : "manual",
+      "comment" : "Developer screen section listing debug screens."
     },
     "Trio" : {
       "extractionState" : "manual",
