@@ -14,7 +14,7 @@ One app target, no local packages (the app is small).
 - `Loupe/App/`: app entry point and root view.
 - `Loupe/Core/`: data model, PhotoKit layer, review logic. Foundation, PhotoKit and SwiftData only, never SwiftUI or UIKit. Mark types `nonisolated` (the target defaults to MainActor isolation).
 - `Loupe/Components/`: reusable SwiftUI views (add when the first one exists).
-- `Loupe/Features/`: screens, one folder per screen or mode (add when needed).
+- `Loupe/Features/`: screens, one folder per screen or mode. Navigation goes through `Route` in `App/RootView.swift`.
 - `LoupeTests/`: Swift Testing tests.
 
 ## Build and test
