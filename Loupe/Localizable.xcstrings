@@ -5,6 +5,10 @@
       "comment" : "Settings section with the app version.",
       "extractionState" : "manual"
     },
+    "Allow Loupe to use your photos in Settings to start reviewing." : {
+      "extractionState" : "manual",
+      "comment" : "Explains how to fix missing photo access."
+    },
     "Build" : {
       "comment" : "Settings row: the app's build number.",
       "extractionState" : "manual"
@@ -21,6 +25,10 @@
       "comment" : "Review mode: groups of similar photos.",
       "extractionState" : "manual"
     },
+    "Coming in a later stage" : {
+      "extractionState" : "manual",
+      "comment" : "Placeholder for a mode that isn't scheduled in the plan yet."
+    },
     "Coming in stage %lld" : {
       "comment" : "Placeholder for a mode that isn't built yet. %lld is the plan's stage number.",
       "extractionState" : "manual"
@@ -28,6 +36,14 @@
     "Compare 2 or 3 photos and keep the best." : {
       "comment" : "Description of the Side by Side mode.",
       "extractionState" : "manual"
+    },
+    "Filters" : {
+      "extractionState" : "manual",
+      "comment" : "Navigation bar button that opens the filters of the current mode."
+    },
+    "Go through photos one at a time with a swipe." : {
+      "extractionState" : "manual",
+      "comment" : "Description of the Swipe mode."
     },
     "Go through your screenshots quickly." : {
       "comment" : "Description of the Screenshots mode.",
@@ -38,8 +54,20 @@
       "extractionState" : "manual"
     },
     "Modes" : {
-      "comment" : "Title of the home screen that lists the review modes.",
+      "comment" : "Accessibility label of the navigation bar button that opens the list of review modes.",
       "extractionState" : "manual"
+    },
+    "More Modes" : {
+      "extractionState" : "manual",
+      "comment" : "Accessibility label of the iPad segment that opens the full list of modes."
+    },
+    "No Access to Photos" : {
+      "extractionState" : "manual",
+      "comment" : "Shown over the home screen when Loupe can't read the photo library."
+    },
+    "Open Settings" : {
+      "extractionState" : "manual",
+      "comment" : "Button that opens Loupe's page in the iOS Settings app."
     },
     "Pick the keepers from each burst." : {
       "comment" : "Description of the Bursts mode.",
@@ -64,6 +92,10 @@
     "Start with the videos that take the most space." : {
       "comment" : "Description of the Videos by Size mode.",
       "extractionState" : "manual"
+    },
+    "Swipe" : {
+      "extractionState" : "manual",
+      "comment" : "Review mode: one photo at a time, swipe to decide."
     },
     "Version" : {
       "comment" : "Settings row: the app's marketing version, such as 1.0.",

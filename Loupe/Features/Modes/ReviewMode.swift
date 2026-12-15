@@ -1,9 +1,10 @@
 import Foundation
 
-/// The ways to review the library, listed on the Modes home screen.
+/// The ways to review the library. The selected mode is the app's home screen.
 /// Plain data, so `nonisolated` (the target defaults to the main actor).
 nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
     case sideBySide
+    case swipe
     case clusters
     case bursts
     case videosBySize
@@ -12,9 +13,14 @@ nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
 
     var id: Self { self }
 
+    /// The modes shown as segments in the iPad navigation bar. The rest are
+    /// under "More".
+    static let featured: [ReviewMode] = [.sideBySide, .swipe, .clusters]
+
     var title: LocalizedStringResource {
         switch self {
         case .sideBySide: "Side by Side"
+        case .swipe: "Swipe"
         case .clusters: "Clusters"
         case .bursts: "Bursts"
         case .videosBySize: "Videos by Size"
@@ -26,6 +32,7 @@ nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
     var summary: LocalizedStringResource {
         switch self {
         case .sideBySide: "Compare 2 or 3 photos and keep the best."
+        case .swipe: "Go through photos one at a time with a swipe."
         case .clusters: "Review groups of similar photos together."
         case .bursts: "Pick the keepers from each burst."
         case .videosBySize: "Start with the videos that take the most space."
@@ -38,6 +45,7 @@ nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
     var systemImage: String {
         switch self {
         case .sideBySide: "rectangle.split.3x1"
+        case .swipe: "rectangle.stack"
         case .clusters: "square.grid.3x3.square"
         case .bursts: "square.stack.3d.down.forward"
         case .videosBySize: "video"
@@ -46,10 +54,16 @@ nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// The stage of the plan that builds this mode. Used by the placeholder screen.
-    var plannedStage: Int {
+    /// Whether this mode has filters. Shows the Filters button in the
+    /// navigation bar. No mode has filters yet.
+    var hasFilters: Bool { false }
+
+    /// The stage of the plan that builds this mode, or nil if it isn't
+    /// scheduled yet. Used by the placeholder screen.
+    var plannedStage: Int? {
         switch self {
         case .sideBySide: 2
+        case .swipe: nil
         case .markedForDeletion: 4
         case .clusters: 6
         case .bursts, .videosBySize, .screenshots: 7
