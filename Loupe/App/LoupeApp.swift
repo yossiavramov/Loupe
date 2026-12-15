@@ -12,6 +12,7 @@ struct LoupeApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .requestPhotoAccessOnLaunch() // Temporary, see PhotoAccessRequest.swift
         }
     }
 }
