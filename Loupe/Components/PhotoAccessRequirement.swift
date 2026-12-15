@@ -55,7 +55,7 @@ private struct NoPhotoAccessView: View {
             Button("Allow Access") {
                 Task { await photoAccess.requestAccess() }
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.loupeProminent)
         }
     }
 
@@ -69,7 +69,7 @@ private struct NoPhotoAccessView: View {
             Button("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.loupeProminent)
         }
     }
 
