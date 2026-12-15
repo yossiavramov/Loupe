@@ -17,8 +17,10 @@ struct ModePlaceholderView: View {
         } description: {
             if let stage = mode.plannedStage {
                 Text("Coming in stage \(stage)")
+                    .balancedLines()
             } else {
                 Text("Coming in a later stage")
+                    .balancedLines()
             }
         }
         .requiresPhotoAccess()

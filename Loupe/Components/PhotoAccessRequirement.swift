@@ -50,6 +50,7 @@ private struct NoPhotoAccessView: View {
             Label("Review Your Photos", systemImage: "photo.on.rectangle.angled")
         } description: {
             Text("Loupe shows your photos and videos so you can decide what to keep. Nothing is deleted unless you confirm it.")
+                .balancedLines()
         } actions: {
             Button("Allow Access") {
                 Task { await photoAccess.requestAccess() }
@@ -63,6 +64,7 @@ private struct NoPhotoAccessView: View {
             Label("No Access to Photos", systemImage: "photo.badge.exclamationmark")
         } description: {
             Text("Allow Loupe to use your photos in Settings to start reviewing.")
+                .balancedLines()
         } actions: {
             Button("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -76,6 +78,7 @@ private struct NoPhotoAccessView: View {
             Label("Photo Access Is Restricted", systemImage: "lock")
         } description: {
             Text("This device doesn't allow Loupe to use photos. Screen Time or a device management profile may be blocking it.")
+                .balancedLines()
         }
     }
 }
