@@ -27,7 +27,7 @@ extension ButtonStyle where Self == ProminentButtonStyle {
     VStack(spacing: 20) {
         Button("Allow Access") {}
         Button("Open Settings") {}
-        Button("Disabled") {}.disabled(true)
+        Button(String("Disabled")) {}.disabled(true)
     }
     .buttonStyle(.loupeProminent)
 }

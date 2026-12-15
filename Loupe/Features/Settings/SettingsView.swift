@@ -19,10 +19,12 @@ struct SettingsView: View {
 #Preview {
     NavigationStack { SettingsView() }
         .environment(PhotoAccessModel.preview(.full))
+        .environment(LibraryModel.preview())
 }
 
 #Preview("Right to left") {
     NavigationStack { SettingsView() }
         .environment(PhotoAccessModel.preview(.limited))
+        .environment(LibraryModel.preview())
         .environment(\.layoutDirection, .rightToLeft)
 }

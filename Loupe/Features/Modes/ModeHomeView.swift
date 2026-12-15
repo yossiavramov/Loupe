@@ -17,6 +17,7 @@ struct ModeHomeView: View {
 
     var body: some View {
         ModePlaceholderView(mode: mode)
+            .libraryUpdatedBubble()
             .navigationTitle(Text(mode.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -76,10 +77,12 @@ extension ReviewMode {
 #Preview {
     NavigationStack { ModeHomeView() }
         .environment(PhotoAccessModel.preview(.full))
+        .environment(LibraryModel.preview())
 }
 
 #Preview("Right to left") {
     NavigationStack { ModeHomeView() }
         .environment(PhotoAccessModel.preview(.full))
+        .environment(LibraryModel.preview())
         .environment(\.layoutDirection, .rightToLeft)
 }

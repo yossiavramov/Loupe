@@ -30,15 +30,18 @@ struct ModePlaceholderView: View {
 #Preview("With access") {
     ModePlaceholderView(mode: .clusters)
         .environment(PhotoAccessModel.preview(.full))
+        .environment(LibraryModel.preview())
 }
 
 #Preview("Not asked yet") {
     ModePlaceholderView(mode: .clusters)
         .environment(PhotoAccessModel.preview(.notDetermined))
+        .environment(LibraryModel.preview())
 }
 
 #Preview("Denied, right to left") {
     ModePlaceholderView(mode: .clusters)
         .environment(PhotoAccessModel.preview(.denied))
+        .environment(LibraryModel.preview())
         .environment(\.layoutDirection, .rightToLeft)
 }

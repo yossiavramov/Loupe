@@ -7,11 +7,16 @@ import UIKit
 /// ways to change it.
 struct PhotoAccessSection: View {
     @Environment(PhotoAccessModel.self) private var photoAccess
+    @Environment(LibraryModel.self) private var library
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         Section {
             LabeledContent("Access") { Text(photoAccess.status.title) }
+            if photoAccess.status.canRead, let snapshot = library.snapshot {
+                LabeledContent("Photos in Library") { Text(snapshot.photoCount, format: .number) }
+                LabeledContent("Videos in Library") { Text(snapshot.videoCount, format: .number) }
+            }
             switch photoAccess.status {
             case .notDetermined:
                 Button("Allow Access") {
@@ -74,10 +79,12 @@ enum LimitedLibraryPicker {
 #Preview("Limited") {
     NavigationStack { Form { PhotoAccessSection() } }
         .environment(PhotoAccessModel.preview(.limited))
+        .environment(LibraryModel.preview())
 }
 
 #Preview("Not asked yet, right to left") {
     NavigationStack { Form { PhotoAccessSection() } }
         .environment(PhotoAccessModel.preview(.notDetermined))
+        .environment(LibraryModel.preview())
         .environment(\.layoutDirection, .rightToLeft)
 }

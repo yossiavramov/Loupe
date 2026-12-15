@@ -86,15 +86,18 @@ private struct NoPhotoAccessView: View {
 #Preview("Not asked yet") {
     Text(verbatim: "Content").requiresPhotoAccess()
         .environment(PhotoAccessModel.preview(.notDetermined))
+        .environment(LibraryModel.preview())
 }
 
 #Preview("Denied") {
     Text(verbatim: "Content").requiresPhotoAccess()
         .environment(PhotoAccessModel.preview(.denied))
+        .environment(LibraryModel.preview())
 }
 
 #Preview("Restricted, right to left") {
     Text(verbatim: "Content").requiresPhotoAccess()
         .environment(PhotoAccessModel.preview(.restricted))
+        .environment(LibraryModel.preview())
         .environment(\.layoutDirection, .rightToLeft)
 }
