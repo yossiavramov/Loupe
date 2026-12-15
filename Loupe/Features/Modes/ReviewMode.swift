@@ -17,7 +17,7 @@ nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
 
     /// The modes shown as segments in the iPad navigation bar. The rest are
     /// under "More".
-    static let featured: [ReviewMode] = [.compareTwo, .compareThree, .compareFour]
+    static let featured: [ReviewMode] = [.compareTwo, .swipe, .clusters]
 
     var title: LocalizedStringResource {
         switch self {
