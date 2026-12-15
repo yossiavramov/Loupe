@@ -12,7 +12,6 @@ struct LoupeApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(FeatureFlags.shared)
                 .requestPhotoAccessOnLaunch() // Temporary, see PhotoAccessRequest.swift
         }
     }
