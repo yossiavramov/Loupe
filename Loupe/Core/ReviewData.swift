@@ -170,6 +170,17 @@ actor ReviewStore {
         try modelContext.fetch(FetchDescriptor<MediaDecision>()).map(\.localIdentifier)
     }
 
+    /// Every saved decision, by item. If an item has extra copies, the
+    /// newest wins.
+    func allDecisions() throws -> [String: Decision] {
+        let descriptor = FetchDescriptor<MediaDecision>(sortBy: [SortDescriptor(\.updatedAt)])
+        var result: [String: Decision] = [:]
+        for record in try modelContext.fetch(descriptor) {
+            result[record.localIdentifier] = record.decision
+        }
+        return result
+    }
+
     /// The records for one item, newest first. Removes extra copies, which
     /// can appear because CloudKit doesn't allow unique constraints.
     private func records(for localIdentifier: String) throws -> [MediaDecision] {
