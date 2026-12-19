@@ -101,3 +101,29 @@ struct ReviewQueueTests {
         #expect(try await loader.load(mode: "trio").items == ["c", "d", "e", "f"])
     }
 }
+
+struct ReviewQueueSavingTests {
+    let library = ["a", "b", "c", "d"]
+
+    @Test func savingASetRecordsDecisionsAndWhereToContinue() async throws {
+        let store = ReviewStore(modelContainer: try ReviewStore.makeContainer(inMemory: true))
+        let loader = ReviewQueueLoader(library: FakePhotoOrder(identifiers: library), store: store)
+        try await loader.save(["a": .keep, "b": .delete], mode: "sideBySide", resumeAt: "c")
+        #expect(try await store.decision(for: "a") == .keep)
+        #expect(try await store.decision(for: "b") == .delete)
+        let queue = try await loader.load(mode: "sideBySide")
+        #expect(queue.items == ["c", "d"])
+        #expect(queue.position == 0)
+    }
+
+    @Test func reachingTheEndOfAReviewAgainReturnsToTheNormalReview() async throws {
+        let store = ReviewStore(modelContainer: try ReviewStore.makeContainer(inMemory: true))
+        let loader = ReviewQueueLoader(library: FakePhotoOrder(identifiers: library), store: store)
+        _ = try await loader.changeOrder(of: "trio", to: .newestFirst)
+        try await loader.save(["a": .keep, "b": .keep, "c": .keep, "d": .keep], mode: "trio", resumeAt: nil)
+        let queue = try await loader.load(mode: "trio")
+        #expect(queue.scope == .unreviewed)
+        #expect(queue.order == .newestFirst)
+        #expect(queue.isFinished)
+    }
+}

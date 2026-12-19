@@ -7,8 +7,12 @@ import SwiftUI
 ///
 /// A Live Photo shows a badge; pressing and holding it downloads the whole
 /// Live Photo (from iCloud if needed) and plays it.
-struct PhotoThumbnail: View {
+///
+/// `decoration` is drawn over the photo itself (not the empty space around
+/// it), aligned to its top trailing corner.
+struct PhotoThumbnail<Decoration: View>: View {
     let media: MediaInfo
+    @ViewBuilder var decoration: Decoration
 
     @Environment(\.displayScale) private var displayScale
     @State private var size: CGSize = .zero
@@ -48,6 +52,7 @@ struct PhotoThumbnail: View {
                     .background(.regularMaterial, in: .circle)
             }
         }
+        .overlay(alignment: .topTrailing) { decoration }
         .overlay(alignment: .topLeading) {
             if media.isLivePhoto {
                 Image(systemName: "livephoto")
@@ -86,6 +91,12 @@ struct PhotoThumbnail: View {
             liveProgress = value
         }
         liveProgress = nil
+    }
+}
+
+extension PhotoThumbnail where Decoration == EmptyView {
+    init(media: MediaInfo) {
+        self.init(media: media) { EmptyView() }
     }
 }
 

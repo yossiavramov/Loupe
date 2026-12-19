@@ -33,6 +33,8 @@ nonisolated enum ReviewScope: String, Sendable, CaseIterable {
 nonisolated struct ReviewQueue: Sendable, Equatable {
     /// Local identifiers of the photos to review, in order.
     let items: [String]
+    let order: ReviewOrder
+    let scope: ReviewScope
     /// The index of the next photo to show.
     private(set) var position: Int
 
@@ -54,6 +56,8 @@ nonisolated struct ReviewQueue: Sendable, Equatable {
         var included = libraryOrder.filter { scope.includes(decisions[$0]) }
         if order == .newestFirst { included.reverse() }
         self.items = included
+        self.order = order
+        self.scope = scope
         self.position = resumeAt.flatMap { included.firstIndex(of: $0) } ?? 0
     }
 
@@ -129,6 +133,24 @@ nonisolated struct ReviewQueueLoader: Sendable {
             scope: progress.scope,
             resumeAt: progress.currentItem
         )
+    }
+
+    /// Saves the decisions for the set that was showing and where the
+    /// review continues.
+    /// - Parameter resumeAt: the first photo of the next set, or nil when
+    ///   the review reached the end. Reaching the end goes back to the
+    ///   normal review, so reopening the mode shows only new photos.
+    func save(_ decisions: [String: Decision], mode: String, resumeAt: String?) async throws {
+        let cloudIdentifiers = CloudIdentifiers.lookUp(Array(decisions.keys))
+        for (item, decision) in decisions {
+            try await store.setDecision(decision, for: item, cloudIdentifier: cloudIdentifiers[item])
+        }
+        if let resumeAt {
+            try await store.saveProgress(mode: mode, currentItem: resumeAt)
+        } else {
+            let progress = try await store.progress(forMode: mode)
+            try await store.startReview(mode: mode, order: progress.order, scope: .unreviewed)
+        }
     }
 
     /// Switches `mode` to `order`. That starts a new review from the first

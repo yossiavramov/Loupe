@@ -3,8 +3,8 @@ import SwiftUI
 /// The screen of the comparison modes: Side by Side (2 photos), Trio (3)
 /// and Quad (4, in a 2x2 grid).
 ///
-/// Shows the next photos of the mode's review queue, and loads the set
-/// after them ahead of time so Next is instant.
+/// Every photo starts as Keep; its buttons switch it to Delete. Next saves
+/// the set and shows the next one, which was loaded ahead of time.
 struct ComparisonView: View {
     let mode: ReviewMode
     /// How many photos are shown at once.
@@ -17,16 +17,16 @@ struct ComparisonView: View {
 
     @State private var queue: ReviewQueue?
     @State private var current: [MediaInfo] = []
+    @State private var decisions: [String: Decision] = [:]
     /// The queue after taking the next set, and that set, loaded ahead.
     @State private var upcoming: (queue: ReviewQueue, set: [MediaInfo])?
     @State private var containerSize: CGSize = .zero
+    @State private var pendingOrder: ReviewOrder?
 
     var body: some View {
         VStack(spacing: 16) {
             photos
-            Button("Next") { showNext() }
-                .buttonStyle(.loupeProminent)
-                .disabled(current.isEmpty)
+            bottomBar
         }
         .padding()
         .requiresPhotoAccess()
@@ -34,21 +34,40 @@ struct ComparisonView: View {
             await loadQueue()
         }
         .onDisappear { PhotoImages.shared.stopPrefetching() }
+        .confirmationDialog(
+            "Start a New Review?",
+            isPresented: Binding(get: { pendingOrder != nil }, set: { if !$0 { pendingOrder = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingOrder
+        ) { order in
+            Button("Start New Review") { Task { await changeOrder(to: order) } }
+        } message: { _ in
+            Text("Changing the order starts over with every photo not marked for deletion, including ones you already kept.")
+        }
     }
+
+    // MARK: Photos
 
     @ViewBuilder
     private var photos: some View {
         Group {
             if queue != nil, current.isEmpty {
                 ContentUnavailableView("No Photos to Review", systemImage: "checkmark.circle")
-            } else if size == 4 {
-                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                    GridRow { tile(0); tile(1) }
-                    GridRow { tile(2); tile(3) }
-                }
             } else {
-                HStack(spacing: 8) {
-                    ForEach(0..<size, id: \.self) { tile($0) }
+                switch ComparisonArrangement.for(current, size: size) {
+                case .grid:
+                    Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+                        GridRow { tile(0); tile(1) }
+                        GridRow { tile(2); tile(3) }
+                    }
+                case .rows:
+                    VStack(spacing: 12) {
+                        ForEach(0..<size, id: \.self) { tile($0) }
+                    }
+                case .columns:
+                    HStack(spacing: 12) {
+                        ForEach(0..<size, id: \.self) { tile($0) }
+                    }
                 }
             }
         }
@@ -59,17 +78,59 @@ struct ComparisonView: View {
     @ViewBuilder
     private func tile(_ index: Int) -> some View {
         if index < current.count {
-            PhotoThumbnail(media: current[index])
-                .id(current[index].id)
+            let media = current[index]
+            ComparisonTile(media: media, decision: binding(for: media.id))
+                .id(media.id)
         } else {
             Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
-    /// About the size of one tile in pixels, for loading the next set.
-    private var tilePixelSize: CGSize {
-        let columns = size == 4 ? 2 : size
-        let rows = size == 4 ? 2 : 1
+    private func binding(for id: String) -> Binding<Decision> {
+        Binding(
+            get: { decisions[id] ?? .keep },
+            set: { decisions[id] = $0 }
+        )
+    }
+
+    // MARK: Bottom bar
+
+    private var bottomBar: some View {
+        ZStack {
+            Button("Next") { showNext() }
+                .buttonStyle(.loupeProminent)
+                .disabled(current.isEmpty)
+            HStack {
+                orderMenu
+                Spacer()
+            }
+        }
+    }
+
+    private var orderMenu: some View {
+        Menu {
+            Picker("Order", selection: Binding(
+                get: { queue?.order ?? .oldestFirst },
+                set: { if $0 != queue?.order { pendingOrder = $0 } }
+            )) {
+                Text("Oldest First").tag(ReviewOrder.oldestFirst)
+                Text("Newest First").tag(ReviewOrder.newestFirst)
+            }
+        } label: {
+            Label("Order", systemImage: "arrow.up.arrow.down")
+        }
+        .disabled(queue == nil)
+    }
+
+    // MARK: Loading and saving
+
+    /// About the size of one tile in pixels, for loading a set ahead.
+    private func tilePixelSize(for set: [MediaInfo]) -> CGSize {
+        let (columns, rows): (Int, Int) = switch ComparisonArrangement.for(set, size: size) {
+        case .grid: (2, 2)
+        case .rows: (1, size)
+        case .columns: (size, 1)
+        }
         return CGSize(
             width: containerSize.width / CGFloat(columns) * displayScale,
             height: containerSize.height / CGFloat(rows) * displayScale
@@ -79,19 +140,48 @@ struct ComparisonView: View {
     private func loadQueue() async {
         guard photoAccess.status.canRead, let loader else { return }
         do {
-            var loaded = try await loader.load(mode: mode.rawValue)
-            current = MediaInfo.load(loaded.takeSet(size: size, existing: MediaAvailability.existing))
-            queue = loaded
-            prepareUpcoming()
+            show(try await loader.load(mode: mode.rawValue))
         } catch {
             print("Couldn't load the review queue: \(error)")
         }
     }
 
+    private func changeOrder(to order: ReviewOrder) async {
+        guard let loader else { return }
+        do {
+            show(try await loader.changeOrder(of: mode.rawValue, to: order))
+        } catch {
+            print("Couldn't change the order: \(error)")
+        }
+    }
+
+    /// Shows the first set of a freshly loaded queue.
+    private func show(_ loaded: ReviewQueue) {
+        var loaded = loaded
+        current = MediaInfo.load(loaded.takeSet(size: size, existing: MediaAvailability.existing))
+        decisions = [:]
+        queue = loaded
+        prepareUpcoming()
+    }
+
+    /// Saves the current set, then shows the one loaded ahead.
     private func showNext() {
         guard let upcoming else { return }
+        let saved = Dictionary(uniqueKeysWithValues: current.map { ($0.id, decisions[$0.id] ?? .keep) })
+        let resumeAt = upcoming.set.first?.id
+        let mode = mode.rawValue
+        if let loader {
+            Task {
+                do {
+                    try await loader.save(saved, mode: mode, resumeAt: resumeAt)
+                } catch {
+                    print("Couldn't save the decisions: \(error)")
+                }
+            }
+        }
         queue = upcoming.queue
         current = upcoming.set
+        decisions = [:]
         prepareUpcoming()
     }
 
@@ -100,7 +190,7 @@ struct ComparisonView: View {
         guard var next = queue else { return }
         let set = MediaInfo.load(next.takeSet(size: size, existing: MediaAvailability.existing))
         upcoming = (next, set)
-        PhotoImages.shared.prefetch(set.map(\.id), targetSize: tilePixelSize)
+        PhotoImages.shared.prefetch(set.map(\.id), targetSize: tilePixelSize(for: set))
     }
 }
 
