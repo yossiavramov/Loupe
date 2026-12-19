@@ -26,7 +26,6 @@ struct PhotoThumbnail<Decoration: View>: View {
             .aspectRatio(media.aspectRatio, contentMode: .fit)
             .overlay { content }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .task(id: TargetSize(size: size, scale: displayScale)) { await loadImage() }
             .accessibilityElement()
             .accessibilityLabel(media.isLivePhoto ? Text("Live Photo") : Text("Photo"))

@@ -22,6 +22,8 @@ struct ComparisonView: View {
     @State private var upcoming: (queue: ReviewQueue, set: [MediaInfo])?
     @State private var containerSize: CGSize = .zero
     @State private var pendingOrder: ReviewOrder?
+    /// Whether the caught-up screen offers to review again.
+    @State private var canReviewAgain = false
     /// The photo open full screen.
     @State private var fullScreen: MediaInfo?
 
@@ -57,7 +59,9 @@ struct ComparisonView: View {
     private var photos: some View {
         Group {
             if queue != nil, current.isEmpty {
-                ContentUnavailableView("No Photos to Review", systemImage: "checkmark.circle")
+                CaughtUpView(canReviewAgain: canReviewAgain) {
+                    Task { await reviewAgain() }
+                }
             } else {
                 switch ComparisonArrangement.for(current, size: size) {
                 case .grid:
@@ -67,11 +71,11 @@ struct ComparisonView: View {
                     }
                 case .rows:
                     VStack(spacing: 12) {
-                        ForEach(0..<size, id: \.self) { tile($0) }
+                        ForEach(0..<current.count, id: \.self) { tile($0) }
                     }
                 case .columns:
                     HStack(spacing: 12) {
-                        ForEach(0..<size, id: \.self) { tile($0) }
+                        ForEach(0..<current.count, id: \.self) { tile($0) }
                     }
                 }
             }
@@ -107,6 +111,7 @@ struct ComparisonView: View {
             Button("Next") { showNext() }
                 .buttonStyle(.loupeProminent)
                 .disabled(current.isEmpty)
+                .opacity(queue != nil && current.isEmpty ? 0 : 1)
             HStack {
                 orderMenu
                 Spacer()
@@ -153,6 +158,15 @@ struct ComparisonView: View {
         }
     }
 
+    private func reviewAgain() async {
+        guard let loader else { return }
+        do {
+            show(try await loader.reviewAgain(mode.rawValue))
+        } catch {
+            print("Couldn't start reviewing again: \(error)")
+        }
+    }
+
     private func changeOrder(to order: ReviewOrder) async {
         guard let loader else { return }
         do {
@@ -169,6 +183,7 @@ struct ComparisonView: View {
         decisions = [:]
         queue = loaded
         prepareUpcoming()
+        if current.isEmpty { checkReviewAgain() }
     }
 
     /// Saves the current set, then shows the one loaded ahead.
@@ -177,19 +192,29 @@ struct ComparisonView: View {
         let saved = Dictionary(uniqueKeysWithValues: current.map { ($0.id, decisions[$0.id] ?? .keep) })
         let resumeAt = upcoming.set.first?.id
         let mode = mode.rawValue
-        if let loader {
-            Task {
-                do {
-                    try await loader.save(saved, mode: mode, resumeAt: resumeAt)
-                } catch {
-                    print("Couldn't save the decisions: \(error)")
-                }
+        let saving = Task {
+            do {
+                try await loader?.save(saved, mode: mode, resumeAt: resumeAt)
+            } catch {
+                print("Couldn't save the decisions: \(error)")
             }
         }
         queue = upcoming.queue
         current = upcoming.set
         decisions = [:]
         prepareUpcoming()
+        if current.isEmpty { checkReviewAgain(after: saving) }
+    }
+
+    /// Decides whether the caught-up screen offers to review again, once
+    /// `saving` (the last set's decisions) is done.
+    private func checkReviewAgain(after saving: Task<Void, Never>? = nil) {
+        canReviewAgain = false
+        guard let loader else { return }
+        Task {
+            await saving?.value
+            canReviewAgain = (try? await loader.canReviewAgain()) ?? false
+        }
     }
 
     /// Takes the set after the current one and starts loading its images.

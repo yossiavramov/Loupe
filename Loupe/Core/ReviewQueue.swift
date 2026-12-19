@@ -153,6 +153,22 @@ nonisolated struct ReviewQueueLoader: Sendable {
         }
     }
 
+    /// Starts `mode` over from its first photo, in the same order, with
+    /// every photo not marked for deletion. Used at the end of the library.
+    func reviewAgain(_ mode: String) async throws -> ReviewQueue {
+        let progress = try await store.progress(forMode: mode)
+        try await store.startReview(mode: mode, order: progress.order, scope: .notMarkedForDeletion)
+        return try await load(mode: mode)
+    }
+
+    /// Whether reviewing again would show anything: at least one photo
+    /// isn't marked for deletion.
+    func canReviewAgain() async throws -> Bool {
+        async let photos = library.photoIdentifiers()
+        let decisions = try await store.allDecisions()
+        return await photos.contains { decisions[$0] != .delete }
+    }
+
     /// Switches `mode` to `order`. That starts a new review from the first
     /// photo of every photo not marked for deletion.
     func changeOrder(of mode: String, to order: ReviewOrder) async throws -> ReviewQueue {

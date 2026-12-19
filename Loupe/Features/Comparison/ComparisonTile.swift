@@ -34,6 +34,9 @@ struct ComparisonTile: View {
             .accessibilityHint(Text("Opens the photo full screen."))
             DecisionButtons(decision: $decision)
         }
+        // The buttons stay right under the photo; the pair is centered in
+        // the tile's space.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.snappy, value: decision)
     }
 }

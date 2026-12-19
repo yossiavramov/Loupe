@@ -77,6 +77,10 @@
       "comment" : "Description of the Screenshots mode.",
       "extractionState" : "manual"
     },
+    "Goes through every photo you didn't mark for deletion, from the beginning." : {
+      "comment" : "Explains the Review Again button.",
+      "extractionState" : "manual"
+    },
     "Keep" : {
       "comment" : "Button under a photo: keep it. Also read by VoiceOver as the photo's state.",
       "extractionState" : "manual"
@@ -128,10 +132,6 @@
     "No Access to Photos" : {
       "extractionState" : "manual",
       "comment" : "Shown over the home screen when Loupe can't read the photo library."
-    },
-    "No Photos to Review" : {
-      "comment" : "Shown when a comparison mode has no photos left. Temporary until the end-of-library screen.",
-      "extractionState" : "manual"
     },
     "Not Allowed" : {
       "comment" : "Photo access level: the person said no.",
@@ -187,6 +187,10 @@
     },
     "Restricted" : {
       "comment" : "Photo access level: blocked by Screen Time or device management.",
+      "extractionState" : "manual"
+    },
+    "Review Again" : {
+      "comment" : "Button that starts the review over with every photo not marked for deletion.",
       "extractionState" : "manual"
     },
     "Review groups of similar photos together." : {
@@ -259,6 +263,14 @@
     },
     "Videos in Library" : {
       "comment" : "Settings row: number of videos Loupe can see.",
+      "extractionState" : "manual"
+    },
+    "You're All Caught Up" : {
+      "comment" : "Title shown when a review has gone through every photo.",
+      "extractionState" : "manual"
+    },
+    "You've reviewed every photo. New photos will show up here." : {
+      "comment" : "Shown when a review has gone through every photo.",
       "extractionState" : "manual"
     }
   },

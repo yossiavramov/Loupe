@@ -127,3 +127,27 @@ struct ReviewQueueSavingTests {
         #expect(queue.isFinished)
     }
 }
+
+struct ReviewAgainTests {
+    let library = ["a", "b", "c"]
+
+    @Test func reviewingAgainShowsEverythingNotMarkedForDeletionInTheSameOrder() async throws {
+        let store = ReviewStore(modelContainer: try ReviewStore.makeContainer(inMemory: true))
+        let loader = ReviewQueueLoader(library: FakePhotoOrder(identifiers: library), store: store)
+        try await store.startReview(mode: "quad", order: .newestFirst, scope: .unreviewed)
+        try await loader.save(["a": .keep, "b": .delete, "c": .seen], mode: "quad", resumeAt: nil)
+        #expect(try await loader.load(mode: "quad").isFinished)
+        #expect(try await loader.canReviewAgain())
+
+        let again = try await loader.reviewAgain("quad")
+        #expect(again.items == ["c", "a"])
+        #expect(again.order == .newestFirst)
+    }
+
+    @Test func nothingToReviewAgainWhenEverythingIsMarkedForDeletion() async throws {
+        let store = ReviewStore(modelContainer: try ReviewStore.makeContainer(inMemory: true))
+        let loader = ReviewQueueLoader(library: FakePhotoOrder(identifiers: library), store: store)
+        try await loader.save(["a": .delete, "b": .delete, "c": .delete], mode: "quad", resumeAt: nil)
+        #expect(try await loader.canReviewAgain() == false)
+    }
+}
