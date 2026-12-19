@@ -29,6 +29,10 @@
       "comment" : "Settings button that opens the Settings app to change photo access.",
       "extractionState" : "manual"
     },
+    "Changing the order starts over with every photo not marked for deletion, including ones you already kept." : {
+      "comment" : "Explains what changing the review order does.",
+      "extractionState" : "manual"
+    },
     "Check everything you marked, then delete it." : {
       "comment" : "Description of the Marked for Deletion mode.",
       "extractionState" : "manual"
@@ -49,6 +53,10 @@
       "comment" : "Placeholder for a mode that isn't built yet. %lld is the plan's stage number.",
       "extractionState" : "manual"
     },
+    "Delete" : {
+      "comment" : "Button under a photo: mark it for deletion (nothing is deleted until confirmed later).",
+      "extractionState" : "manual"
+    },
     "Filters" : {
       "extractionState" : "manual",
       "comment" : "Navigation bar button that opens the filters of the current mode."
@@ -65,12 +73,20 @@
       "comment" : "Description of the Screenshots mode.",
       "extractionState" : "manual"
     },
+    "Keep" : {
+      "comment" : "Button under a photo: keep it. Also read by VoiceOver as the photo's state.",
+      "extractionState" : "manual"
+    },
     "Library Updated" : {
       "comment" : "Floating button shown when photos were added or removed. Tapping it reloads the library.",
       "extractionState" : "manual"
     },
     "Limited Access" : {
       "comment" : "Photo access level: only photos the person picked.",
+      "extractionState" : "manual"
+    },
+    "Live Photo" : {
+      "comment" : "Accessibility label of a Live Photo in a comparison set.",
       "extractionState" : "manual"
     },
     "Loupe sees only the photos you chose. Allow full access in Settings to review your whole library." : {
@@ -85,6 +101,10 @@
       "comment" : "Review mode: the screen where marked items are really deleted.",
       "extractionState" : "manual"
     },
+    "Marked for deletion" : {
+      "comment" : "VoiceOver state of a photo set to Delete.",
+      "extractionState" : "manual"
+    },
     "Modes" : {
       "comment" : "Accessibility label of the navigation bar button that opens the list of review modes.",
       "extractionState" : "manual"
@@ -93,9 +113,21 @@
       "extractionState" : "manual",
       "comment" : "Accessibility label of the iPad segment that opens the full list of modes."
     },
+    "Newest First" : {
+      "comment" : "Review order: newest photos first.",
+      "extractionState" : "manual"
+    },
+    "Next" : {
+      "comment" : "Saves the decisions for the photos on screen and shows the next ones.",
+      "extractionState" : "manual"
+    },
     "No Access to Photos" : {
       "extractionState" : "manual",
       "comment" : "Shown over the home screen when Loupe can't read the photo library."
+    },
+    "No Photos to Review" : {
+      "comment" : "Shown when a comparison mode has no photos left. Temporary until the end-of-library screen.",
+      "extractionState" : "manual"
     },
     "Not Allowed" : {
       "comment" : "Photo access level: the person said no.",
@@ -105,9 +137,21 @@
       "comment" : "Photo access level: the person has not been asked.",
       "extractionState" : "manual"
     },
+    "Oldest First" : {
+      "comment" : "Review order: oldest photos first.",
+      "extractionState" : "manual"
+    },
     "Open Settings" : {
       "extractionState" : "manual",
       "comment" : "Button that opens Loupe's page in the iOS Settings app."
+    },
+    "Order" : {
+      "comment" : "Menu that chooses the order photos are reviewed in.",
+      "extractionState" : "manual"
+    },
+    "Photo" : {
+      "comment" : "Accessibility label of a photo in a comparison set.",
+      "extractionState" : "manual"
     },
     "Photo Access Is Restricted" : {
       "comment" : "Title shown when the device blocks photo access.",
@@ -137,12 +181,12 @@
       "comment" : "Photo access level: blocked by Screen Time or device management.",
       "extractionState" : "manual"
     },
-    "Review Your Photos" : {
-      "comment" : "Title shown before Loupe asks for photo access.",
-      "extractionState" : "manual"
-    },
     "Review groups of similar photos together." : {
       "comment" : "Description of the Clusters mode.",
+      "extractionState" : "manual"
+    },
+    "Review Your Photos" : {
+      "comment" : "Title shown before Loupe asks for photo access.",
       "extractionState" : "manual"
     },
     "Screenshots" : {
@@ -168,6 +212,14 @@
     "Side by Side" : {
       "extractionState" : "manual",
       "comment" : "Review mode: 2 photos side by side."
+    },
+    "Start a New Review?" : {
+      "comment" : "Title of the confirmation shown before changing the review order.",
+      "extractionState" : "manual"
+    },
+    "Start New Review" : {
+      "comment" : "Confirms changing the review order, which starts the review over.",
+      "extractionState" : "manual"
     },
     "Start with the videos that take the most space." : {
       "comment" : "Description of the Videos by Size mode.",
