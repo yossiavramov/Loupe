@@ -60,14 +60,28 @@ nonisolated final class ReviewProgress {
     }
 }
 
-/// Reads and writes decisions and review progress.
+/// The point in the library's change history that Loupe last caught up
+/// to. One record (extra copies are removed).
+@Model
+nonisolated final class LibraryBookmark {
+    /// An archived `PHPersistentChangeToken`.
+    var token: Data?
+    var updatedAt: Date = Date.distantPast
+
+    init(token: Data?, updatedAt: Date) {
+        self.token = token
+        self.updatedAt = updatedAt
+    }
+}
+
+/// Reads and writes decisions, review progress and the library bookmark.
 ///
 /// An actor with its own model context, so saving never blocks the UI.
 /// Screens that only display data can use `@Query` on the same container.
 @ModelActor
 actor ReviewStore {
     /// The models the store saves, for creating its container.
-    static let models: [any PersistentModel.Type] = [MediaDecision.self, ReviewProgress.self]
+    static let models: [any PersistentModel.Type] = [MediaDecision.self, ReviewProgress.self, LibraryBookmark.self]
 
     /// The app's container: saved on this device only, never in iCloud.
     /// - Parameter url: where to save; nil uses the app's default location.
@@ -140,6 +154,22 @@ actor ReviewStore {
         return try modelContext.fetch(descriptor).map(\.localIdentifier)
     }
 
+    /// Makes many items undecided and unseen again, for example because
+    /// they were deleted from the library.
+    func clearDecisions(for localIdentifiers: Set<String>) throws {
+        guard !localIdentifiers.isEmpty else { return }
+        let descriptor = FetchDescriptor<MediaDecision>(
+            predicate: #Predicate { localIdentifiers.contains($0.localIdentifier) }
+        )
+        for record in try modelContext.fetch(descriptor) { modelContext.delete(record) }
+        try modelContext.save()
+    }
+
+    /// Every item that has a decision.
+    func allDecidedItems() throws -> [String] {
+        try modelContext.fetch(FetchDescriptor<MediaDecision>()).map(\.localIdentifier)
+    }
+
     /// The records for one item, newest first. Removes extra copies, which
     /// can appear because CloudKit doesn't allow unique constraints.
     private func records(for localIdentifier: String) throws -> [MediaDecision] {
@@ -178,5 +208,31 @@ actor ReviewStore {
             sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
         )
         return try modelContext.fetch(descriptor).first?.currentItem
+    }
+
+    // MARK: Library bookmark
+
+    /// The bookmark saved by the last catch-up, or nil before the first one.
+    func libraryBookmark() throws -> Data? {
+        try bookmarkRecords().first?.token
+    }
+
+    /// Saves the bookmark, replacing the old one.
+    func saveLibraryBookmark(_ token: Data, at date: Date = .now) throws {
+        let found = try bookmarkRecords()
+        for duplicate in found.dropFirst() { modelContext.delete(duplicate) }
+        if let record = found.first {
+            record.token = token
+            record.updatedAt = date
+        } else {
+            modelContext.insert(LibraryBookmark(token: token, updatedAt: date))
+        }
+        try modelContext.save()
+    }
+
+    private func bookmarkRecords() throws -> [LibraryBookmark] {
+        try modelContext.fetch(FetchDescriptor<LibraryBookmark>(
+            sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
+        ))
     }
 }

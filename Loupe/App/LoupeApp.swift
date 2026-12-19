@@ -11,17 +11,25 @@ import SwiftUI
 @main
 struct LoupeApp: App {
     @State private var photoAccess = PhotoAccessModel()
-    @State private var library = LibraryModel()
+    @State private var library: LibraryModel
     @Environment(\.scenePhase) private var scenePhase
 
-    /// Saved decisions and review progress, on this device only.
-    private let reviewData: ModelContainer = {
+    /// Saved decisions, review progress and the library bookmark, on this
+    /// device only.
+    private let reviewData: ModelContainer
+
+    init() {
         do {
-            return try ReviewStore.makeContainer()
+            reviewData = try ReviewStore.makeContainer()
         } catch {
             fatalError("Couldn't open the saved review data: \(error)")
         }
-    }()
+        let catchUp = LibraryCatchUp(
+            history: SystemLibraryHistory(),
+            store: ReviewStore(modelContainer: reviewData)
+        )
+        _library = State(initialValue: LibraryModel(catchUp: catchUp))
+    }
 
     var body: some Scene {
         WindowGroup {

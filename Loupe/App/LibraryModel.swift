@@ -13,9 +13,13 @@ final class LibraryModel {
     private(set) var hasPendingUpdate = false
 
     private let library: any PhotoLibraryReading
+    private let catchUp: LibraryCatchUp?
 
-    init(library: any PhotoLibraryReading = SystemPhotoLibrary()) {
+    /// - Parameter catchUp: brings saved data up to date with the library
+    ///   on every load; nil skips it (previews).
+    init(library: any PhotoLibraryReading = SystemPhotoLibrary(), catchUp: LibraryCatchUp? = nil) {
         self.library = library
+        self.catchUp = catchUp
     }
 
     /// Loads the library, then watches it until the calling task is
@@ -35,6 +39,12 @@ final class LibraryModel {
 
     private func reload() async {
         hasPendingUpdate = false
+        do {
+            try await catchUp?.run()
+        } catch {
+            // Saved data stays as it was; the next load tries again.
+            print("Library catch-up failed: \(error)")
+        }
         snapshot = await library.loadSnapshot()
     }
 }
