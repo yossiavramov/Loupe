@@ -110,3 +110,20 @@ nonisolated enum MediaAvailability {
         return items[max(start, 0)...].firstIndex(where: isAvailable)
     }
 }
+
+/// Looks up the identifiers that match the same items on other devices
+/// that share the iCloud Photos library.
+nonisolated enum CloudIdentifiers {
+    /// The cloud identifier for each local identifier. Items without one
+    /// (not in iCloud yet, or unknown) are left out.
+    static func lookUp(_ localIdentifiers: [String]) -> [String: String] {
+        let mappings = PHPhotoLibrary.shared().cloudIdentifierMappings(forLocalIdentifiers: localIdentifiers)
+        var result: [String: String] = [:]
+        for (localIdentifier, mapping) in mappings {
+            if case .success(let cloudIdentifier) = mapping {
+                result[localIdentifier] = cloudIdentifier.archivalStringValue
+            }
+        }
+        return result
+    }
+}
