@@ -16,27 +16,33 @@ struct ModeHomeView: View {
     @State private var isShowingModePicker = false
 
     var body: some View {
-        ModePlaceholderView(mode: mode)
-            .libraryUpdatedBubble()
-            .navigationTitle(Text(mode.title))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarLeading) {
-                    if horizontalSizeClass == .compact {
-                        modeButton
-                    } else {
-                        segmentedControl
-                    }
-                    if mode.hasFilters {
-                        Button("Filters", systemImage: "line.3.horizontal.decrease") {}
-                    }
+        Group {
+            if let size = mode.comparisonSize {
+                ComparisonView(mode: mode, size: size)
+            } else {
+                ModePlaceholderView(mode: mode)
+            }
+        }
+        .libraryUpdatedBubble()
+        .navigationTitle(Text(mode.title))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarLeading) {
+                if horizontalSizeClass == .compact {
+                    modeButton
+                } else {
+                    segmentedControl
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    NavigationLink(value: Route.settings) {
-                        Label("Settings", systemImage: "gearshape")
-                    }
+                if mode.hasFilters {
+                    Button("Filters", systemImage: "line.3.horizontal.decrease") {}
                 }
             }
+            ToolbarItem(placement: .primaryAction) {
+                NavigationLink(value: Route.settings) {
+                    Label("Settings", systemImage: "gearshape")
+                }
+            }
+        }
     }
 
     private var modeButton: some View {

@@ -11,6 +11,9 @@ final class LibraryModel {
     private(set) var snapshot: LibrarySnapshot?
     /// True when media was added or removed since `snapshot` was loaded.
     private(set) var hasPendingUpdate = false
+    /// Goes up by one after every load, so screens know to rebuild what
+    /// they built from the library.
+    private(set) var loadCount = 0
 
     private let library: any PhotoLibraryReading
     private let catchUp: LibraryCatchUp?
@@ -46,6 +49,7 @@ final class LibraryModel {
             print("Library catch-up failed: \(error)")
         }
         snapshot = await library.loadSnapshot()
+        loadCount += 1
     }
 }
 

@@ -62,6 +62,17 @@ nonisolated enum ReviewMode: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// How many photos a comparison mode shows at once; nil for the other
+    /// modes.
+    var comparisonSize: Int? {
+        switch self {
+        case .sideBySide: 2
+        case .trio: 3
+        case .quad: 4
+        default: nil
+        }
+    }
+
     /// Whether this mode has filters. Shows the Filters button in the
     /// navigation bar. No mode has filters yet.
     var hasFilters: Bool { false }
