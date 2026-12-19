@@ -41,6 +41,10 @@
       "comment" : "Settings button that changes which photos Loupe may use (limited access).",
       "extractionState" : "manual"
     },
+    "Close" : {
+      "comment" : "Button that closes the full screen photo.",
+      "extractionState" : "manual"
+    },
     "Clusters" : {
       "comment" : "Review mode: groups of similar photos.",
       "extractionState" : "manual"
@@ -89,6 +93,10 @@
       "comment" : "Accessibility label of a Live Photo in a comparison set.",
       "extractionState" : "manual"
     },
+    "Loading full quality" : {
+      "comment" : "VoiceOver label of the progress shown while the full quality photo loads.",
+      "extractionState" : "manual"
+    },
     "Loupe sees only the photos you chose. Allow full access in Settings to review your whole library." : {
       "comment" : "Settings footer shown with limited photo access.",
       "extractionState" : "manual"
@@ -99,10 +107,6 @@
     },
     "Marked for Deletion" : {
       "comment" : "Review mode: the screen where marked items are really deleted.",
-      "extractionState" : "manual"
-    },
-    "Marked for deletion" : {
-      "comment" : "VoiceOver state of a photo set to Delete.",
       "extractionState" : "manual"
     },
     "Modes" : {
@@ -144,6 +148,10 @@
     "Open Settings" : {
       "extractionState" : "manual",
       "comment" : "Button that opens Loupe's page in the iOS Settings app."
+    },
+    "Opens the photo full screen." : {
+      "comment" : "VoiceOver hint for a photo in a comparison set.",
+      "extractionState" : "manual"
     },
     "Order" : {
       "comment" : "Menu that chooses the order photos are reviewed in.",
@@ -204,6 +212,10 @@
     "See 4 photos in a grid and keep the best." : {
       "extractionState" : "manual",
       "comment" : "Description of the Quad mode."
+    },
+    "Set to delete" : {
+      "comment" : "VoiceOver state of a photo set to Delete in a comparison set.",
+      "extractionState" : "manual"
     },
     "Settings" : {
       "comment" : "Settings screen title and the toolbar button that opens it.",

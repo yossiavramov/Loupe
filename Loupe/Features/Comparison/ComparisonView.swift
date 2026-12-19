@@ -22,6 +22,8 @@ struct ComparisonView: View {
     @State private var upcoming: (queue: ReviewQueue, set: [MediaInfo])?
     @State private var containerSize: CGSize = .zero
     @State private var pendingOrder: ReviewOrder?
+    /// The photo open full screen.
+    @State private var fullScreen: MediaInfo?
 
     var body: some View {
         VStack(spacing: 16) {
@@ -34,6 +36,9 @@ struct ComparisonView: View {
             await loadQueue()
         }
         .onDisappear { PhotoImages.shared.stopPrefetching() }
+        .fullScreenCover(item: $fullScreen) { media in
+            PhotoFullScreenView(media: media, decision: binding(for: media.id))
+        }
         .confirmationDialog(
             "Start a New Review?",
             isPresented: Binding(get: { pendingOrder != nil }, set: { if !$0 { pendingOrder = nil } }),
@@ -79,8 +84,10 @@ struct ComparisonView: View {
     private func tile(_ index: Int) -> some View {
         if index < current.count {
             let media = current[index]
-            ComparisonTile(media: media, decision: binding(for: media.id))
-                .id(media.id)
+            ComparisonTile(media: media, decision: binding(for: media.id)) {
+                fullScreen = media
+            }
+            .id(media.id)
         } else {
             Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
         }

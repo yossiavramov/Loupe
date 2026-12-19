@@ -51,6 +51,44 @@ final class PhotoImages {
         }
     }
 
+    /// The photo at full quality (its original size), downloaded from
+    /// iCloud if needed. Yields a lower-quality image first when the full
+    /// one isn't ready, then the full one, then ends.
+    /// - Parameter progress: called with 0...1 while it downloads.
+    func fullImage(
+        for id: String,
+        progress: @escaping @MainActor (Double) -> Void = { _ in }
+    ) -> AsyncStream<UIImage> {
+        AsyncStream { continuation in
+            guard let asset = Self.asset(id) else {
+                continuation.finish()
+                return
+            }
+            let options = PHImageRequestOptions()
+            options.deliveryMode = .opportunistic
+            options.isNetworkAccessAllowed = true
+            options.version = .current
+            options.progressHandler = { value, _, _, _ in
+                Task { @MainActor in progress(value) }
+            }
+            // Not the caching manager: full-size images aren't worth keeping.
+            let manager = PHImageManager.default()
+            let requestID = manager.requestImage(
+                for: asset,
+                targetSize: PHImageManagerMaximumSize,
+                contentMode: .default,
+                options: options
+            ) { image, info in
+                let isDegraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
+                if let image { continuation.yield(image) }
+                if !isDegraded { continuation.finish() }
+            }
+            continuation.onTermination = { _ in
+                Task { @MainActor in manager.cancelImageRequest(requestID) }
+            }
+        }
+    }
+
     /// Starts loading these photos at `targetSize` (in pixels), and stops
     /// loading the ones asked for before.
     func prefetch(_ ids: [String], targetSize: CGSize) {

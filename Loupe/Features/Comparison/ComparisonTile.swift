@@ -6,6 +6,8 @@ import SwiftUI
 struct ComparisonTile: View {
     let media: MediaInfo
     @Binding var decision: Decision
+    /// Opens the photo full screen.
+    let onOpen: () -> Void
 
     var body: some View {
         VStack(spacing: 8) {
@@ -26,7 +28,10 @@ struct ComparisonTile: View {
                         .accessibilityHidden(true)
                 }
             }
-            .accessibilityValue(decision == .delete ? Text("Marked for deletion") : Text("Keep"))
+            .onTapGesture(perform: onOpen)
+            .accessibilityValue(decision == .delete ? Text("Set to delete") : Text("Keep"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(Text("Opens the photo full screen."))
             DecisionButtons(decision: $decision)
         }
         .animation(.snappy, value: decision)
@@ -34,7 +39,7 @@ struct ComparisonTile: View {
 }
 
 /// A Keep button and a Delete button; the chosen one is filled.
-private struct DecisionButtons: View {
+struct DecisionButtons: View {
     @Binding var decision: Decision
 
     var body: some View {
