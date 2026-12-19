@@ -64,6 +64,11 @@ struct ReviewQueueTests {
         #expect(queue.takeSet(size: 2, existing: allExist).isEmpty)
     }
 
+    @Test func newestFirstReversesTheOrder() {
+        let queue = ReviewQueue(libraryOrder: library, order: .newestFirst, decisions: ["f": .keep], scope: .unreviewed)
+        #expect(queue.items == ["e", "d", "c", "b", "a"])
+    }
+
     @Test func theLoaderUsesSavedDecisionsAndProgress() async throws {
         let store = ReviewStore(modelContainer: try ReviewStore.makeContainer(inMemory: true))
         try await store.setDecision(.keep, for: "a")
@@ -74,9 +79,25 @@ struct ReviewQueueTests {
         var trio = try await loader.load(mode: "trio")
         #expect(trio.items == ["c", "d", "e", "f"])
         #expect(trio.takeSet(size: 3, existing: allExist) == ["d", "e", "f"])
+    }
 
-        let quad = try await loader.load(mode: "quad", scope: .notMarkedForDeletion)
-        #expect(quad.items == ["a", "c", "d", "e", "f"])
+    @Test func changingTheOrderReviewsEverythingNotMarkedForDeletion() async throws {
+        let store = ReviewStore(modelContainer: try ReviewStore.makeContainer(inMemory: true))
+        try await store.setDecision(.keep, for: "a")
+        try await store.setDecision(.delete, for: "b")
+        try await store.saveProgress(mode: "quad", currentItem: "e")
+        let loader = ReviewQueueLoader(library: FakePhotoOrder(identifiers: library), store: store)
+
+        let quad = try await loader.changeOrder(of: "quad", to: .newestFirst)
+        #expect(quad.items == ["f", "e", "d", "c", "a"])
         #expect(quad.position == 0)
+
+        // Reopening continues the new review where it stopped.
+        try await store.saveProgress(mode: "quad", currentItem: "c")
+        let reopened = try await loader.load(mode: "quad")
+        #expect(reopened.items == ["f", "e", "d", "c", "a"])
+        #expect(reopened.position == 3)
+        // Other modes keep their own review.
+        #expect(try await loader.load(mode: "trio").items == ["c", "d", "e", "f"])
     }
 }

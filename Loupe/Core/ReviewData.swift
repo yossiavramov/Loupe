@@ -51,13 +51,38 @@ nonisolated final class ReviewProgress {
     var mode: String = ""
     /// The item the mode was showing, as a `PHAsset.localIdentifier`.
     var currentItem: String?
+    /// The raw value of the review's `ReviewOrder`.
+    var orderRawValue: String = ReviewOrder.oldestFirst.rawValue
+    /// The raw value of the review's `ReviewScope`.
+    var scopeRawValue: String = ReviewScope.unreviewed.rawValue
     var updatedAt: Date = Date.distantPast
 
-    init(mode: String, currentItem: String?, updatedAt: Date) {
+    init(mode: String, currentItem: String?, order: ReviewOrder, scope: ReviewScope, updatedAt: Date) {
         self.mode = mode
         self.currentItem = currentItem
+        self.orderRawValue = order.rawValue
+        self.scopeRawValue = scope.rawValue
         self.updatedAt = updatedAt
     }
+
+    var saved: SavedProgress {
+        SavedProgress(
+            currentItem: currentItem,
+            order: ReviewOrder(rawValue: orderRawValue) ?? .oldestFirst,
+            scope: ReviewScope(rawValue: scopeRawValue) ?? .unreviewed
+        )
+    }
+}
+
+/// Where a mode's review stands: which photos it goes through, in which
+/// order, and where it stopped.
+nonisolated struct SavedProgress: Sendable, Equatable {
+    var currentItem: String?
+    var order: ReviewOrder = .oldestFirst
+    var scope: ReviewScope = .unreviewed
+
+    /// A mode that was never opened.
+    static let notStarted = SavedProgress()
 }
 
 /// The point in the library's change history that Loupe last caught up
@@ -195,30 +220,50 @@ actor ReviewStore {
 
     // MARK: Progress
 
-    /// Saves where a mode stopped.
+    /// Saves where a mode stopped, keeping its order and scope.
     func saveProgress(mode: String, currentItem: String?, at date: Date = .now) throws {
-        let descriptor = FetchDescriptor<ReviewProgress>(
-            predicate: #Predicate { $0.mode == mode },
-            sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
-        )
-        let found = try modelContext.fetch(descriptor)
-        for duplicate in found.dropFirst() { modelContext.delete(duplicate) }
-        if let record = found.first {
-            record.currentItem = currentItem
-            record.updatedAt = date
-        } else {
-            modelContext.insert(ReviewProgress(mode: mode, currentItem: currentItem, updatedAt: date))
-        }
+        let record = try progressRecord(forMode: mode, at: date)
+        record.currentItem = currentItem
+        record.updatedAt = date
         try modelContext.save()
+    }
+
+    /// Starts a mode's review over from the first photo, in `order`,
+    /// going through the photos `scope` includes.
+    func startReview(mode: String, order: ReviewOrder, scope: ReviewScope, at date: Date = .now) throws {
+        let record = try progressRecord(forMode: mode, at: date)
+        record.currentItem = nil
+        record.orderRawValue = order.rawValue
+        record.scopeRawValue = scope.rawValue
+        record.updatedAt = date
+        try modelContext.save()
+    }
+
+    /// Where a mode's review stands; `.notStarted` when it was never opened.
+    func progress(forMode mode: String) throws -> SavedProgress {
+        try progressRecords(forMode: mode).first?.saved ?? .notStarted
     }
 
     /// Where a mode stopped, or nil when it hasn't started.
     func currentItem(forMode mode: String) throws -> String? {
-        let descriptor = FetchDescriptor<ReviewProgress>(
+        try progress(forMode: mode).currentItem
+    }
+
+    /// The mode's record, created when missing. Removes extra copies.
+    private func progressRecord(forMode mode: String, at date: Date) throws -> ReviewProgress {
+        let found = try progressRecords(forMode: mode)
+        for duplicate in found.dropFirst() { modelContext.delete(duplicate) }
+        if let record = found.first { return record }
+        let record = ReviewProgress(mode: mode, currentItem: nil, order: .oldestFirst, scope: .unreviewed, updatedAt: date)
+        modelContext.insert(record)
+        return record
+    }
+
+    private func progressRecords(forMode mode: String) throws -> [ReviewProgress] {
+        try modelContext.fetch(FetchDescriptor<ReviewProgress>(
             predicate: #Predicate { $0.mode == mode },
             sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
-        )
-        return try modelContext.fetch(descriptor).first?.currentItem
+        ))
     }
 
     // MARK: Library bookmark

@@ -1,6 +1,12 @@
 import Foundation
 import Photos
 
+/// The order a review goes through the photos, by the date they were taken.
+nonisolated enum ReviewOrder: String, Sendable, CaseIterable {
+    case oldestFirst
+    case newestFirst
+}
+
 /// Which photos a review goes through.
 nonisolated enum ReviewScope: String, Sendable, CaseIterable {
     /// Only photos with no decision yet: the normal review.
@@ -31,14 +37,22 @@ nonisolated struct ReviewQueue: Sendable, Equatable {
     private(set) var position: Int
 
     /// - Parameters:
-    ///   - libraryOrder: every photo in the library, in review order.
+    ///   - libraryOrder: every photo in the library, oldest first.
+    ///   - order: the order to review them in.
     ///   - decisions: the saved decisions; photos left out have none.
     ///   - scope: which photos to include.
     ///   - resumeAt: the first photo of the set that was showing when the
     ///     review stopped. The queue starts there. When it's gone (deleted,
     ///     or now decided and left out) the queue starts at the beginning.
-    init(libraryOrder: [String], decisions: [String: Decision], scope: ReviewScope, resumeAt: String? = nil) {
-        let included = libraryOrder.filter { scope.includes(decisions[$0]) }
+    init(
+        libraryOrder: [String],
+        order: ReviewOrder = .oldestFirst,
+        decisions: [String: Decision],
+        scope: ReviewScope,
+        resumeAt: String? = nil
+    ) {
+        var included = libraryOrder.filter { scope.includes(decisions[$0]) }
+        if order == .newestFirst { included.reverse() }
         self.items = included
         self.position = resumeAt.flatMap { included.firstIndex(of: $0) } ?? 0
     }
@@ -102,11 +116,25 @@ nonisolated struct ReviewQueueLoader: Sendable {
     let library: any PhotoOrderReading
     let store: ReviewStore
 
-    /// The queue for `mode`, continuing where it stopped.
-    func load(mode: String, scope: ReviewScope = .unreviewed) async throws -> ReviewQueue {
-        async let order = library.photoIdentifiers()
+    /// The queue for `mode`, continuing where it stopped, with the order
+    /// and scope it was using.
+    func load(mode: String) async throws -> ReviewQueue {
+        async let photos = library.photoIdentifiers()
         let decisions = try await store.allDecisions()
-        let resumeAt = try await store.currentItem(forMode: mode)
-        return ReviewQueue(libraryOrder: await order, decisions: decisions, scope: scope, resumeAt: resumeAt)
+        let progress = try await store.progress(forMode: mode)
+        return ReviewQueue(
+            libraryOrder: await photos,
+            order: progress.order,
+            decisions: decisions,
+            scope: progress.scope,
+            resumeAt: progress.currentItem
+        )
+    }
+
+    /// Switches `mode` to `order`. That starts a new review from the first
+    /// photo of every photo not marked for deletion.
+    func changeOrder(of mode: String, to order: ReviewOrder) async throws -> ReviewQueue {
+        try await store.startReview(mode: mode, order: order, scope: .notMarkedForDeletion)
+        return try await load(mode: mode)
     }
 }
